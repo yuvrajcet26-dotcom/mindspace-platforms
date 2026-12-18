@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 320" width="480" height="320">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#E5EFFB"/>
+      <stop offset="100%" stop-color="#E8E0F5"/>
+    </linearGradient>
+  </defs>
+  <rect width="480" height="320" rx="24" fill="url(#g)"/>
+  <circle cx="420" cy="54" r="36" fill="#FFFFFF" fill-opacity="0.45"/>
+  <circle cx="66" cy="272" r="44" fill="#FFFFFF" fill-opacity="0.35"/>
+  <rect x="24" y="20" width="210" height="28" rx="14" fill="#FFFFFF" fill-opacity="0.92"/>
+  <text x="38" y="39" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="#182B55">BREATH STEP 1 OF 4</text>
+  
+      <rect x="155" y="64" width="170" height="170" rx="18" fill="#FFFFFF" stroke="#E7E9EF" stroke-width="8"/>
+      <line x1="155" y1="224" x2="155" y2="74" stroke="#182B55" stroke-width="10" stroke-linecap="round"/>
+      <polygon points="155,60 144,80 166,80" fill="#182B55"/>
+      <circle cx="240" cy="149" r="38" fill="#E5EFFB" stroke="#182B55" stroke-width="3"/>
+      <text x="240" y="155" text-anchor="middle" font-family="system-ui,sans-serif" font-size="18" font-weight="800" fill="#182B55">4s IN</text>
+  <rect x="24" y="264" width="432" height="38" rx="14" fill="#182B55" fill-opacity="0.9"/>
+  <text x="240" y="288" text-anchor="middle" font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="#FFFFFF">Inhale Through Nose — 4 Seconds</text>
+</svg>

@@ -1,0 +1,75 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    font-family: "Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    color: #182b55;
+    background-color: #fffdf9;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+}
+
+.ms-pastel-hero {
+  background-image:
+    radial-gradient(circle at 12% 18%, rgba(248, 229, 239, 0.85), transparent 45%),
+    radial-gradient(circle at 86% 14%, rgba(229, 239, 251, 0.9), transparent 45%),
+    radial-gradient(circle at 52% 85%, rgba(255, 242, 204, 0.72), transparent 55%),
+    linear-gradient(to bottom, #fffdf9, #f7f3fc);
+}
+
+.ms-card,
+.pastel-card {
+  border: 1px solid #e7e9ef;
+  background: rgba(255, 255, 255, 0.93);
+  border-radius: 20px;
+  box-shadow: 0 8px 28px rgba(24, 43, 85, 0.06);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+@keyframes msFloat {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-6px) rotate(1deg);
+  }
+}
+
+@keyframes msPulseSoft {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.03);
+  }
+}
+
+.ms-robot-float {
+  animation: msFloat 4.2s ease-in-out infinite;
+}
+
+.ms-robot-thinking {
+  animation: msPulseSoft 2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ms-robot-float,
+  .ms-robot-thinking {
+    animation: none !important;
+  }
+}
+
+.btn-primary {
+  @apply inline-flex items-center justify-center gap-2 rounded-2xl bg-[#182B55] px-5 py-3 text-sm font-semibold text-white shadow-soft transition hover:bg-[#233D78] focus:outline-none focus:ring-2 focus:ring-[#B8A4D9] focus:ring-offset-2 disabled:opacity-50;
+}
+
+.btn-secondary {
+  @apply inline-flex items-center justify-center gap-2 rounded-2xl border border-[#E7E9EF] bg-white px-5 py-3 text-sm font-semibold text-[#182B55] transition hover:bg-[#E8E0F5]/45 focus:outline-none focus:ring-2 focus:ring-[#B8A4D9];
+}
