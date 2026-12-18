@@ -58,6 +58,9 @@ class Settings(BaseSettings):
     smtp_user: str = "work64994@gmail.com"
     smtp_password: str = ""
     smtp_use_tls: bool = True
+    mail_webhook_url: str = ""
+    mail_webhook_secret: str = ""
+    brevo_api_key: str = ""
     resend_api_key: str = ""
 
     # OAuth 2.0 Providers
@@ -116,7 +119,11 @@ class Settings(BaseSettings):
 
     def mail_status(self) -> Dict[str, object]:
         """Return active mail delivery mode without leaking credentials."""
-        if self.resend_api_key:
+        if self.mail_webhook_url:
+            mode = "gmail_https_bridge"
+        elif self.brevo_api_key:
+            mode = "brevo"
+        elif self.resend_api_key:
             mode = "resend"
         elif self.smtp_host and self.smtp_user and self.smtp_password:
             mode = "smtp"
@@ -142,7 +149,12 @@ class Settings(BaseSettings):
 
     def all_api_keys_active(self) -> bool:
         """True when external LLM, Mail, and OAuth provider keys are all configured."""
-        mail_ok = bool(self.resend_api_key or (self.smtp_host and self.smtp_user and self.smtp_password))
+        mail_ok = bool(
+            self.mail_webhook_url
+            or self.brevo_api_key
+            or self.resend_api_key
+            or (self.smtp_host and self.smtp_user and self.smtp_password)
+        )
         llm_ok = bool(self.llm_api_key or self.llm_provider.lower() == "ollama")
         oauth_ok = bool(
             self.google_client_id

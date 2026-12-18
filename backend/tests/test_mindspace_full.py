@@ -24,6 +24,9 @@ os.environ["ENVIRONMENT"] = "development"
 os.environ["RATE_LIMIT_PER_MINUTE"] = "2000"
 # Isolate test suite from live .env SMTP/OAuth secrets so tests never spam real Gmail or depend on local keys
 os.environ["SMTP_PASSWORD"] = ""
+os.environ["MAIL_WEBHOOK_URL"] = ""
+os.environ["MAIL_WEBHOOK_SECRET"] = ""
+os.environ["BREVO_API_KEY"] = ""
 os.environ["RESEND_API_KEY"] = ""
 os.environ["GOOGLE_CLIENT_ID"] = ""
 os.environ["GOOGLE_CLIENT_SECRET"] = ""
@@ -1561,6 +1564,74 @@ def test_colorful_html_emails_otp_org_table_and_welcome(client: TestClient):
     assert w_mail is not None
     assert "🎉" in w_mail["body_html"] and "Welcome to MINDSPACE" in w_mail["body_html"]
     assert s_comp.json()["application_id"] in w_mail["body_html"]
+
+
+def test_https_mail_bridge_brevo_and_failure_surfacing(client: TestClient, monkeypatch):
+    """Verify HTTPS Gmail Apps Script Bridge, Brevo API, and honest 502 surfacing when OTP delivery fails."""
+    from types import SimpleNamespace
+    from app.core.config import Settings
+
+    calls = []
+
+    def fake_post_ok(url, **kwargs):
+        calls.append((url, kwargs))
+        return SimpleNamespace(status_code=200, json=lambda: {"ok": True})
+
+    # 1. Test Gmail Apps Script HTTPS Bridge
+    monkeypatch.setattr(
+        "app.core.email.get_settings",
+        lambda: Settings(
+            mail_webhook_url="https://script.google.com/macros/s/demo/exec",
+            mail_webhook_secret="bridge-secret",
+            from_email="work64994@gmail.com",
+            from_name="MindSpace Support",
+        ),
+    )
+    monkeypatch.setattr("app.core.email.httpx.post", fake_post_ok)
+    r1 = client.post(
+        "/api/v1/auth/register/send-otp",
+        json={"email": "https.bridge@edu.example", "belongs_to_org": False, "role": "individual"},
+    )
+    assert r1.status_code == 200
+    assert r1.json()["delivery"]["mode"] == "gmail_https_bridge"
+    assert r1.json()["delivery"]["status"] == "sent"
+    assert calls[0][0] == "https://script.google.com/macros/s/demo/exec"
+    assert calls[0][1]["follow_redirects"] is True
+    assert calls[0][1]["json"]["secret"] == "bridge-secret"
+    assert "Confirm Your Email Address" in calls[0][1]["json"]["body_html"]
+
+    # 2. Failed mail delivery must raise 502 rather than claiming OTP sent
+    monkeypatch.setattr(
+        "app.core.email.httpx.post",
+        lambda url, **kwargs: SimpleNamespace(status_code=200, json=lambda: {"ok": False, "error": "Quota exceeded"}),
+    )
+    r_fail = client.post(
+        "/api/v1/auth/register/send-otp",
+        json={"email": "https.fail@edu.example", "belongs_to_org": False, "role": "individual"},
+    )
+    assert r_fail.status_code == 502
+    assert "Quota exceeded" in r_fail.json()["detail"]
+
+    # 3. Test Brevo HTTPS API fallback
+    calls.clear()
+    monkeypatch.setattr(
+        "app.core.email.get_settings",
+        lambda: Settings(
+            brevo_api_key="xkeysib-demo",
+            from_email="work64994@gmail.com",
+            from_name="MindSpace Support",
+        ),
+    )
+    monkeypatch.setattr("app.core.email.httpx.post", fake_post_ok)
+    r3 = client.post(
+        "/api/v1/auth/register/send-otp",
+        json={"email": "brevo.user@edu.example", "belongs_to_org": False, "role": "individual"},
+    )
+    assert r3.status_code == 200
+    assert r3.json()["delivery"]["mode"] == "brevo"
+    assert calls[0][0] == "https://api.brevo.com/v3/smtp/email"
+    assert calls[0][1]["headers"]["api-key"] == "xkeysib-demo"
+
 
 
 

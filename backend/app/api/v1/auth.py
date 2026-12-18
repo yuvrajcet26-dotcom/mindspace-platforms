@@ -290,6 +290,11 @@ def send_organization_email_otp(payload: OrgSendOtpRequest, db: Session = Depend
         body_html=otp_html,
         category="organization_otp",
     )
+    if delivery.get("status") == "failed":
+        raise HTTPException(
+            status_code=502,
+            detail=f"Could not deliver organization OTP email ({delivery.get('error') or 'mail service error'}).",
+        )
     return {"otp_sent": True, "institution_email": inst_email, "delivery": delivery}
 
 
@@ -718,6 +723,11 @@ def send_registration_otp(payload: SendRegisterOtpRequest, db: Session = Depends
         category="registration_otp",
         sender_override=sender,
     )
+    if delivery.get("status") == "failed":
+        raise HTTPException(
+            status_code=502,
+            detail=f"Could not deliver OTP email ({delivery.get('error') or 'mail service error'}).",
+        )
     return {
         "otp_sent": True,
         "email": email_lower,
